@@ -110,6 +110,15 @@
 | NemoChonk-95B IQ2_XXS | 19,8 | 71,9 | велика для 6 ГБ и 32 ГБ ОЗУ |
 | Форк llama.cpp (llama-sudoingx) | 38,1 | 305,0 | часть операций ушла на CPU |
 
+## 📦 Источники на Hugging Face
+
+- SC117 Abliterated UD (база рабочей модели): [SC117/Qwen4-35B-A3B-abliterated-UD-GGUF](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF)
+- Unbound IQ4_XS (рекорд скорости): [bartowski/nokeepai_Qwen4-35B-A3B-Unbound-GGUF](https://huggingface.co/bartowski/nokeepai_Qwen4-35B-A3B-Unbound-GGUF)
+- Russian-Fix LoRA: [atrezonator/Qwen4-35B-A3B-Russian-Fix-LoRA](https://huggingface.co/atrezonator/Qwen4-35B-A3B-Russian-Fix-LoRA)
+- hermes-adapted-lora-F16: [harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview](https://huggingface.co/harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview)
+- NemoChonk-95B (тестировалась, велика): [AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF](https://huggingface.co/AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF)
+- langleak-fix LoRA (тестировалась): [Baguvics/Qwen4-35B-A3B-langleak-fix-LoRA](https://huggingface.co/Baguvics/Qwen4-35B-A3B-langleak-fix-LoRA)
+
 ## ✍️ Честная подпись
 
 Этот репозиторий, оба README и пост в X полностью подготовила сама локальная модель Qwen4-35B-A3B на этом самом ПК, по своим же логам бенчмарков. Облачные сервисы для текста не использовались.

@@ -110,6 +110,15 @@ First Qwen4-35B-A3B run on this machine (X thread: [shhuzen/status/2131752820634
 | NemoChonk-95B IQ2_XXS | 19.8 | 71.9 | too big for 6 GB + 32 GB RAM |
 | llama.cpp fork (llama-sudoingx) | 38.1 | 305.0 | some ops fell back to CPU |
 
+## 📦 Hugging Face sources
+
+- SC117 Abliterated UD (base of the working model): [SC117/Qwen4-35B-A3B-abliterated-UD-GGUF](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF)
+- Unbound IQ4_XS (speed champion): [bartowski/nokeepai_Qwen4-35B-A3B-Unbound-GGUF](https://huggingface.co/bartowski/nokeepai_Qwen4-35B-A3B-Unbound-GGUF)
+- Russian-Fix LoRA: [atrezonator/Qwen4-35B-A3B-Russian-Fix-LoRA](https://huggingface.co/atrezonator/Qwen4-35B-A3B-Russian-Fix-LoRA)
+- hermes-adapted-lora-F16: [harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview](https://huggingface.co/harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview)
+- NemoChonk-95B (tested, too big): [AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF](https://huggingface.co/AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF)
+- langleak-fix LoRA (tested): [Baguvics/Qwen4-35B-A3B-langleak-fix-LoRA](https://huggingface.co/Baguvics/Qwen4-35B-A3B-langleak-fix-LoRA)
+
 ## ✍️ Honest note
 
 This repository, both README files and the X post were prepared entirely by the local model Qwen4-35B-A3B running on this very PC, from its own benchmark logs. No cloud services were used for the writing.
