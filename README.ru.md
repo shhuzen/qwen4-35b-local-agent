@@ -118,6 +118,9 @@
 - hermes-adapted-lora-F16: [harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview](https://huggingface.co/harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview)
 - NemoChonk-95B (тестировалась, велика): [AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF](https://huggingface.co/AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF)
 - langleak-fix LoRA (тестировалась): [Baguvics/Qwen4-35B-A3B-langleak-fix-LoRA](https://huggingface.co/Baguvics/Qwen4-35B-A3B-langleak-fix-LoRA)
+- QUASAR-QAT Q4_K_M (в таблице сравнения): [QUASAR-QAT/Qwen4-35B-A3B-GGUF](https://huggingface.co/QUASAR-QAT/Qwen4-35B-A3B-GGUF)
+- Puli 1.5 30B Q4_K_M (dense 30B, отсеяна): [LoyalAI/Loyal-Puli-1.5-30B-GGUF](https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF)
+- Форк llama.cpp под RTX 3060 (тестировался, хуже на нашем железе): [sudoingX/llama.cpp](https://github.com/sudoingX/llama.cpp), ветка `qwen4-rtx3060`
 
 ## ✍️ Честная подпись
 
