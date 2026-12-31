@@ -80,6 +80,7 @@ First Qwen4-35B-A3B run on this machine (X thread: [shhuzen/status/2131752820634
 - Model: SC117 Abliterated UD-IQ4_XS, RustingStrata 1.8.2 CUDA, experts on CPU (`n-cpu-moe 39`), ctx 100K, KV q4, chunk 4096
 - **MTP 2: gen 49.1 tok/s, prefill 547 / 398 / 247 / 248 at 15K / 40K / 85K / 98K, needle recall 3/3 at every depth**
 - Lessons: auto-calibration picked MTP off (29.7 tok/s) - manual MTP 2 gave +65%; the engine silently cut the prefill chunk 4096 -> 1024 when VRAM ran out (prefill 240) - KV q4 brought it back
+- From the thread comments: 39 of 40 MoE layers sit in DDR5, so RAM sets the ceiling (DDR4 would be clearly slower). On Qwen3.6-35B-A3B a GPU undervolt alone (900 mV, 1875 MHz, mem +500) took decode 53 -> 73
 
 ## 🏆 Why we settled on SC117 UD-IQ3_S-RU-Hermes
 
