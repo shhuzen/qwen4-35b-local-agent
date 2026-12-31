@@ -73,6 +73,14 @@ flags:  --kv turbo3-2
 | Полный прогон owner50 | **43/49 OK** (87.8%), 3.7 min/task |
 | real4 | 3/4 OK |
 
+## 🕰 First Qwen4 measurements (12.12)
+
+First Qwen4-35B-A3B run on this machine (X thread: [shhuzen/status/2131752820634427451](https://x.com/shhuzen/status/2131752820634427451)):
+
+- Model: SC117 Abliterated UD-IQ4_XS, RustingStrata 1.8.2 CUDA, experts on CPU (`n-cpu-moe 39`), ctx 100K, KV q4, chunk 4096
+- **MTP 2: gen 49.1 tok/s, prefill 547 / 398 / 247 / 248 at 15K / 40K / 85K / 98K, needle recall 3/3 at every depth**
+- Lessons: auto-calibration picked MTP off (29.7 tok/s) - manual MTP 2 gave +65%; the engine silently cut the prefill chunk 4096 -> 1024 when VRAM ran out (prefill 240) - KV q4 brought it back
+
 ## 🏆 Why we settled on SC117 UD-IQ3_S-RU-Hermes
 
 - Same engine profile as the control (`--kv turbo4-3`, clean memory): **17/18 vs 12/18** for plain Unbound IQ4_XS - far fewer agent-task failures
