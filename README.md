@@ -16,7 +16,7 @@ A 35B MoE model (3B active params) running as a real working agent on a consumer
 |---|---|
 | GPU | NVIDIA GTX 1660 Super, 6 GB VRAM (overclocked: GDDR6 7500 MHz, +500; core 1860 MHz; PL 138/138 W) |
 | CPU | AMD Ryzen 5 7500F |
-| RAM | 32 GB DDR5-6200 |
+| RAM | 32 GB DDR5-6200 (Patriot) |
 | OS | Windows |
 | Working model | Qwen4-35B-A3B **SC117 Abliterated UD-IQ3_S** (Unsloth Dynamic v3.5) + `ru-fix.gguf` + `hermes-adapted-lora-F16` (~18.5 GB on disk) |
 

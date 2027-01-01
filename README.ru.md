@@ -16,7 +16,7 @@
 |---|---|
 | Видеокарта | NVIDIA GTX 1660 Super, 6 ГБ VRAM (разгон: GDDR6 7500 МГц +500, ядро 1860 МГц, PL 138/138 Вт) |
 | Процессор | AMD Ryzen 5 7500F |
-| ОЗУ | 32 ГБ DDR5-6200 |
+| ОЗУ | 32 ГБ DDR5-6200 (Patriot) |
 | ОС | Windows |
 | Рабочая модель | Qwen4-35B-A3B **SC117 Abliterated UD-IQ3_S** (Unsloth Dynamic v3.5) + `ru-fix.gguf` + `hermes-adapted-lora-F16` (~18,5 ГБ на диске) |
 
