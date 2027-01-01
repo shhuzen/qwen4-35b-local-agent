@@ -132,7 +132,7 @@ First Qwen4-35B-A3B run on this machine (X thread: [shhuzen/status/2131752820634
 
 ## 📦 Hugging Face sources
 
-- This repo mirrored on HF: [shhuzen/qwen4-35b-local-agent](https://huggingface.co/shhuzen/qwen4-35b-local-agent)
+- Model repo on HF (shards + guide + LoRA): [shhuzen/Qwen4-35B-A3B-SC117-UD-IQ3_S-RU-Hermes](https://huggingface.co/shhuzen/Qwen4-35B-A3B-SC117-UD-IQ3_S-RU-Hermes)
 - SC117 Abliterated UD (base of the working model): [SC117/Qwen4-35B-A3B-abliterated-UD-GGUF](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF)
 - Unbound IQ4_XS (speed champion): [bartowski/nokeepai_Qwen4-35B-A3B-Unbound-GGUF](https://huggingface.co/bartowski/nokeepai_Qwen4-35B-A3B-Unbound-GGUF)
 - Russian-Fix LoRA: [atrezonator/Qwen4-35B-A3B-Russian-Fix-LoRA](https://huggingface.co/atrezonator/Qwen4-35B-A3B-Russian-Fix-LoRA)

@@ -132,7 +132,7 @@ env:     STRATA_QSA=1 STRATA_QSA_MODE=1 STRATA_QSA_KV=1 STRATA_QSA_MTP=1
 
 ## 📦 Источники на Hugging Face
 
-- Этот репозиторий в зеркале на HF: [shhuzen/qwen4-35b-local-agent](https://huggingface.co/shhuzen/qwen4-35b-local-agent)
+- Репозиторий модели на HF (шарды + гид + LoRA): [shhuzen/Qwen4-35B-A3B-SC117-UD-IQ3_S-RU-Hermes](https://huggingface.co/shhuzen/Qwen4-35B-A3B-SC117-UD-IQ3_S-RU-Hermes)
 - SC117 Abliterated UD (база рабочей модели): [SC117/Qwen4-35B-A3B-abliterated-UD-GGUF](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF)
 - Unbound IQ4_XS (рекорд скорости): [bartowski/nokeepai_Qwen4-35B-A3B-Unbound-GGUF](https://huggingface.co/bartowski/nokeepai_Qwen4-35B-A3B-Unbound-GGUF)
 - Russian-Fix LoRA: [atrezonator/Qwen4-35B-A3B-Russian-Fix-LoRA](https://huggingface.co/atrezonator/Qwen4-35B-A3B-Russian-Fix-LoRA)
