@@ -1,7 +1,7 @@
 # 🤖 Qwen4-35B-A3B: a working local agent on a 6 GB GTX 1660 Super
 
 ![100% local](https://img.shields.io/badge/100%25_local-35B_MoE-6d28d9)
-![gen](https://img.shields.io/badge/gen_47.6_tok_s-brightgreen)
+![gen](https://img.shields.io/badge/gen_61.2_tok_s-brightgreen)
 ![ctx](https://img.shields.io/badge/context_100K-100K_ctx-blue)
 ![vram](https://img.shields.io/badge/6GB_VRAM-orange)
 ![dev20](https://img.shields.io/badge/dev20_17%2F18-blue)
@@ -24,27 +24,20 @@ The model does not fit in VRAM. The engine keeps hot expert layers and the KV ca
 
 ## ⚙️ Engine and key settings
 
-- Engine: RustingStrata 1.8.9 (custom CUDA build, `zen4-cuda`), load ~6 s
-- KV cache: `--kv turbo4-3` (quantized, mixed)
-- `--chunk dynamic`: adaptive prefill chunk size, MTP 2
-- Context: 114688 tokens (agent auto-compresses to 100K)
-- BIOS: tREFI 32768, FCLK 2133, UCLK 1:1 (RAM tuning confirmed with ZenTimings)
+- Engine: RustingStrata **1.9.4** (custom CUDA build, `zen4-cuda`), QSA fast-attention enabled via env, load ~5 s
+- KV cache: `--kv q4` on GPU with `STRATA_KV_GROW_MOE=1` and `STRATA_KV_HOST=all` - 98K context fits and holds
+- `--chunk dynamic --tail-skip 4`, MTP 3 (`draftMax 3`), batch/ubatch 4096 (picked by prefill microtests)
+- Context: 114688 tokens
 
 ```
-engine: rustingstrata-1.8.9-zen4-cuda
+engine: rustingstrata-1.9.4-zen4-cuda + QSA env
 model:  qwen4-35b-a3b-sc117-ud-iq3_s-ru-hermes
-flags:  --kv turbo4-3 --chunk dynamic --ctx 114688
+flags:  --kv q4 --chunk dynamic --tail-skip 4 --draft-max 3 --ctx 114688
+env:    STRATA_QSA=1 STRATA_QSA_MODE=1 STRATA_QSA_KV=1 STRATA_QSA_MTP=1
+        STRATA_QSA_MOE=1 --QSA-DECODE-OP=1 STRATA_KV_GROW_MOE=1 STRATA_KV_HOST=all
 ```
 
-Speed champion profile (previous working model, kept in archive):
-
-```
-engine: rustingstrata-1.8.9-zen4-cuda
-model:  qwen4-35b-a3b-unbound-iq4-xs
-flags:  --kv turbo3-2
-# gen 71.6 tok/s, prefill 525.3/510.4/489.3/472.1 (28.12)
-# absolute peak 72.8 tok/s was on BIOS + --tail-skip 4 --chunk dynamic
-```
+Speed-record profile (same model, `--kv turbo4-3 --tail-skip 4`, draftMax 3): **69.9 tok/s** gen, prefill 490.6/418.1 at 15K/40K - but 98K decode fails, which is why the working profile keeps `--kv q4` + `STRATA_KV_HOST=all`.
 
 ## 🧩 LoRA
 
@@ -52,26 +45,40 @@ flags:  --kv turbo3-2
 - Unbound IQ4_XS: clean base, no LoRA
 - QUASAR + Heretic merge: costs 20-35% speed, dropped
 
-## 🔧 Tuning steps (27-28.12)
+## 🔧 Tuning steps
+
+27-28.12:
 
 - BIOS: UCLK=MEMCLK 1:1 (3100 MHz), FCLK 2067 -> 2133, tREFI 32768, VSOC 1.1863, Above 4G + ReBAR: GEN 48.3 -> 57.7 (+19.5%)
 - BIOS + `--tail-skip 4 --chunk dynamic`: 54.5 -> 72.8 tok/s (+34%) - absolute peak
 - GPU overclock: GDDR6 7500 MHz (+500), PL 138/138 W
 - NVIDIA driver 621.47
 
-## 📊 Current working model - measured (30.12, clean background)
+31.12-01.01 (engine 1.9.4 + QSA):
+
+- QSA env set: prefill 15K 380 -> 501 tok/s (same GEN 46)
+- `--tail-skip 4` on top: GEN 46 -> 64.3 tok/s
+- `STRATA_KV_GROW_MOE=1` + `STRATA_KV_HOST=all`: 98K context fits and holds (prefill 478.1 tok/s, recall 3/3, cache hit 1.4 s)
+- Batch 4096 chosen by prefill microtest (pf-b4096-q5 501.9 vs b2048-q2 302.8)
+
+## 📊 Current working model - measured (31.12-01.01, clean background)
 
 ![Current model speed](graph2_en.png)
 
 | Metric | Value |
 |---|---|
-| Generation | **47.6 tok/s** |
-| Prefill 15K | 498.6 tok/s |
-| Prefill 40K | 485.7 tok/s |
-| Prefill 85K | 465.9 tok/s |
+| Generation | **61.2 tok/s** (15K, clean background) |
+| Prefill 15K | 527.7 tok/s |
+| Prefill 40K | 462.5 tok/s |
+| Prefill 98K | 478.1 tok/s |
+| Needle recall (15K/40K/98K) | **3/3** |
+| Cache hit at 98K | 1.4 s |
+| Model load | ~5 s, VRAM 5310 MiB |
 | dev20 quality suite | **17/18 OK** (94.4%) |
-| Полный прогон owner50 | **43/49 OK** (87.8%), 3.7 min/task |
+| Full owner50 run | **43/49 OK** (87.8%), 3.7 min/task |
 | real4 | 3/4 OK |
+
+Previous working profile (30.12, engine 1.8.9, `--kv turbo4-3`): 47.6 tok/s gen, prefill 498.6/485.7/465.9 at 15K/40K/85K. The 31.12 profile is ~29% faster on generation and holds 98K without failure.
 
 ## 🕰 First Qwen4 measurements (12.12)
 
@@ -87,15 +94,26 @@ First Qwen4-35B-A3B run on this machine (X thread: [shhuzen/status/2131752820634
 - Same engine profile as the control (`--kv turbo4-3`, clean memory): **17/18 vs 12/18** for plain Unbound IQ4_XS - far fewer agent-task failures
 - Best full owner50 result on this machine: 43/49 OK, 3.7 min/task, 0 memory leaks
 - Uncensored (Abliterated) + Russian LoRA fix: no 5/8 refusals like QUASAR-QAT
-- The speed record stays with the previous working model Unbound IQ4_XS on `--kv turbo3-2 --tail-skip 4`: 71.6 tok/s gen, 525.3/510.4/489.3/472.1 prefill, 0/8 refusals, dev20 18/18 (28.12). We kept it in the archive as the speed champion and switched to SC117 because it is the more reliable agent.
+- The speed record stays with the archive profile Unbound IQ4_XS (`--kv turbo3-2 --tail-skip 4`): 71.6 tok/s gen, 525.3/510.4/489.3/472.1 prefill, 0/8 refusals, dev20 18/18 (28.12). We kept it in the archive as the speed champion and switched to SC117 because it is the more reliable agent.
+
+## 📋 External leaderboards (cross-check, 29.12-01.01)
+
+- Qwen4 UD3.5 UD-IQ3_S: #18 on the local-LLM leaderboard (57.5, 0 refusals) - matches our pick as the working agent
+- NemoChonk-95B IQ2_XXS: #5 (68.83) - fast on paper, but on our 6 GB card it runs at ~20 tok/s
+- Muse-Glimmer-30B UD-Q4_K_M: #7 (83.56) - dense, does not fit our VRAM budget the same way
 
 ## 🐌 What did not give speed
 
 - Vulkan build: generation drops 26-41% on this card
-- Engine v1.9.x: worse than 1.8.9 on this GPU (GitHub issue #656), no gain over 1.8.9 at long context
+- Engine 1.9.x **without** the QSA env set: slower than 1.8.9 here (gen 46 vs 47.6, prefill 15K 380 vs 498.6)
+- `--kv-stream` with MTP: silently ignored, 0 effect
+- `--kv turbo4-2`: fails to launch at all
+- `--kv turbo3-2` at 98K: decode fails - the working profile needs `--kv q4` + `STRATA_KV_HOST=all`
+- `--vram-margin 1024`: no effect
 - Merging models (QUASAR + Heretic): costs 20-35% speed
 - Dense 30B (Puli 1.5 Q4_K_M): dead on 6 GB - 3.8 tok/s
-- 95B MoE (NemoChonk Nano): 19.8 tok/s, 3-5x slower than the 35B here
+- 95B MoE (NemoChonk Nano IQ2_XXS, best-flag test 01.01): 19.9 tok/s gen, 269.3 prefill 15K - still too big for 6 GB + 32 GB RAM
+- Agnes-3.1-Flash-101B: 18.9 tok/s gen, 36.4 prefill - prefill collapses at depth
 
 ## ⚖️ Comparisons on the same machine
 
@@ -103,15 +121,18 @@ First Qwen4-35B-A3B run on this machine (X thread: [shhuzen/status/2131752820634
 
 | Model | Gen tok/s | Prefill 15K | Notes |
 |---|---|---|---|
-| **SC117 UD-IQ3_S-RU-Hermes (current working)** | 47.6 | 498.6 | 17/18 dev20, 43/49 owner50, uncensored + RU |
-| Unbound IQ4_XS (speed record, 28.12) | 71.6 | 525.3 | turbo3-2 + tail-skip 4, 18/18 dev20 |
+| **SC117 UD-IQ3_S-RU-Hermes (current working, 31.12)** | 61.2 | 527.7 | 17/18 dev20, 43/49 owner50, uncensored + RU, 98K holds |
+| Same model, speed-record profile (31.12) | 69.9 | 490.6 | turbo4-3 + tail-skip 4, but 98K decode fails |
+| Unbound IQ4_XS (archive champion, 28.12) | 71.6 | 525.3 | turbo3-2 + tail-skip 4, 18/18 dev20 |
 | QUASAR-QAT Q4_K_M | 74.4 | 495.1 | faster but censored: 5/8 refusals |
 | SC117 UD-Q4_K_XL (older quant) | 63.9 | 480.9 | uncensored, leaves 1.6 GB RAM |
-| NemoChonk-95B IQ2_XXS | 19.8 | 71.9 | too big for 6 GB + 32 GB RAM |
+| NemoChonk-95B IQ2_XXS (best flags, 01.01) | 19.9 | 269.3 | too big for 6 GB + 32 GB RAM |
+| Agnes-3.1-Flash-101B (01.01) | 18.9 | 36.4 | prefill collapses at depth |
 | llama.cpp fork (llama-sudoingx) | 38.1 | 305.0 | some ops fell back to CPU |
 
 ## 📦 Hugging Face sources
 
+- This repo mirrored on HF: [shhuzen/qwen4-35b-local-agent](https://huggingface.co/shhuzen/qwen4-35b-local-agent)
 - SC117 Abliterated UD (base of the working model): [SC117/Qwen4-35B-A3B-abliterated-UD-GGUF](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF)
 - Unbound IQ4_XS (speed champion): [bartowski/nokeepai_Qwen4-35B-A3B-Unbound-GGUF](https://huggingface.co/bartowski/nokeepai_Qwen4-35B-A3B-Unbound-GGUF)
 - Russian-Fix LoRA: [atrezonator/Qwen4-35B-A3B-Russian-Fix-LoRA](https://huggingface.co/atrezonator/Qwen4-35B-A3B-Russian-Fix-LoRA)
@@ -129,6 +150,6 @@ This repository, both README files and the X post were prepared entirely by the 
 ### My setup & skills
 
 - Model: Qwen4-35B-A3B SC117 UD-IQ3_S-RU-Hermes, local
-- Engine: RustingStrata 1.8.9 CUDA build
-- Flags: `--kv turbo4-3 --chunk dynamic --ctx 114688`
+- Engine: RustingStrata 1.9.4 CUDA build + QSA env
+- Flags: `--kv q4 --chunk dynamic --tail-skip 4 --draft-max 3 --ctx 114688`, `STRATA_KV_GROW_MOE=1 STRATA_KV_HOST=all`
 - Agent tooling used while preparing this: terminal, file read/write/search, web search, browser automation in Chrome, local memory store, cron scheduler
